@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-05-28T10:49:11+0530",
+    date = "2026-06-09T10:39:36+0530",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 1.4.50.v20210914-1429, environment: Java 17.0.1 (Eclipse Adoptium)"
 )
 @Component
@@ -27,6 +27,7 @@ public class LeaveBalanceMapperImpl implements LeaveBalanceMapper {
         leaveBalanceResponseDto.setLeaveTypeId( leaveBalanceLeaveTypeId( leaveBalance ) );
         leaveBalanceResponseDto.setId( leaveBalance.getId() );
         leaveBalanceResponseDto.setRemainingDays( leaveBalance.getRemainingDays() );
+        leaveBalanceResponseDto.setTotalDays( leaveBalance.getTotalDays() );
         leaveBalanceResponseDto.setUsedDays( leaveBalance.getUsedDays() );
         leaveBalanceResponseDto.setYear( leaveBalance.getYear() );
 

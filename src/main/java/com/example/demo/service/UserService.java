@@ -1,7 +1,6 @@
 package com.example.demo.service;
 
-
-
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -11,12 +10,10 @@ import lombok.RequiredArgsConstructor;
 
 import com.example.demo.dto.request.UserRequestDto;
 import com.example.demo.dto.response.UserResponseDto;
-
 import com.example.demo.entity.*;
 import com.example.demo.exception.DuplicateResourceException;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.mapper.UserMapper;
-
 import com.example.demo.repository.*;
 
 @Service
@@ -31,6 +28,10 @@ public class UserService {
 
     private final ProjectRepository projectRepository;
 
+    private final LeaveTypeRepository leaveTypeRepository;
+
+    private final LeaveBalanceRepository leaveBalanceRepository;
+
     private final UserMapper userMapper;
 
     private final PasswordEncoder passwordEncoder;
@@ -38,31 +39,26 @@ public class UserService {
     public UserResponseDto createUser(UserRequestDto dto) {
 
         if (userRepository.existsByEmail(dto.getEmail())) {
-        	throw new DuplicateResourceException(
-        	        "Email already exists");
+            throw new DuplicateResourceException("Email already exists");
         }
 
         if (userRepository.existsByEmployeeCode(dto.getEmployeeCode())) {
-        	throw new DuplicateResourceException(
-        	        "Email already exists");
+            throw new DuplicateResourceException("Employee code already exists");
         }
 
         User user = userMapper.toEntity(dto);
 
         Role role = roleRepository.findById(dto.getRoleId())
-        		.orElseThrow(() ->
-                new ResourceNotFoundException(
-                        "Role not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Role not found"));
 
         Department department = departmentRepository.findById(dto.getDepartmentId())
-        		.orElseThrow(() ->
-                new ResourceNotFoundException(
-                        "Department not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Department not found"));
 
         Project project = projectRepository.findById(dto.getProjectId())
-        		.orElseThrow(() ->
-                new ResourceNotFoundException(
-                        "Project not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Project not found"));
 
         user.setRole(role);
         user.setDepartment(department);
@@ -71,9 +67,8 @@ public class UserService {
         if (dto.getManagerId() != null) {
 
             User manager = userRepository.findById(dto.getManagerId())
-            		.orElseThrow(() ->
-                    new ResourceNotFoundException(
-                            "Manager not found"));
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException("Manager not found"));
 
             user.setManager(manager);
         }
@@ -82,15 +77,38 @@ public class UserService {
 
         User savedUser = userRepository.save(user);
 
+        createLeaveBalancesForUser(savedUser);
+
         return userMapper.toResponseDto(savedUser);
+    }
+
+    private void createLeaveBalancesForUser(User user) {
+
+        Integer currentYear = LocalDate.now().getYear();
+
+        List<LeaveType> leaveTypes = leaveTypeRepository.findAll();
+
+        for (LeaveType leaveType : leaveTypes) {
+
+            LeaveBalance leaveBalance = new LeaveBalance();
+
+            leaveBalance.setUser(user);
+            leaveBalance.setLeaveType(leaveType);
+            leaveBalance.setYear(currentYear);
+
+            leaveBalance.setTotalDays(leaveType.getMaxDays().doubleValue());
+            leaveBalance.setUsedDays(0.0);
+            leaveBalance.setRemainingDays(leaveType.getMaxDays().doubleValue());
+
+            leaveBalanceRepository.save(leaveBalance);
+        }
     }
 
     public UserResponseDto getUserById(Long id) {
 
         User user = userRepository.findById(id)
-        		.orElseThrow(() ->
-                new ResourceNotFoundException(
-                        "User not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
 
         return userMapper.toResponseDto(user);
     }

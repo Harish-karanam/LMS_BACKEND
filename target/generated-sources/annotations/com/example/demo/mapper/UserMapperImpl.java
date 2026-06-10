@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-05-28T10:49:11+0530",
+    date = "2026-06-09T12:49:57+0530",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 1.4.50.v20210914-1429, environment: Java 17.0.1 (Eclipse Adoptium)"
 )
 @Component
@@ -44,6 +44,7 @@ public class UserMapperImpl implements UserMapper {
         UserResponseDto userResponseDto = new UserResponseDto();
 
         userResponseDto.setRoleName( userRoleRoleName( user ) );
+        userResponseDto.setManagerId( userManagerId( user ) );
         userResponseDto.setManagerName( userManagerFirstName( user ) );
         userResponseDto.setDepartmentName( userDepartmentDepartmentName( user ) );
         userResponseDto.setProjectName( userProjectProjectName( user ) );
@@ -71,6 +72,21 @@ public class UserMapperImpl implements UserMapper {
             return null;
         }
         return roleName;
+    }
+
+    private Long userManagerId(User user) {
+        if ( user == null ) {
+            return null;
+        }
+        User manager = user.getManager();
+        if ( manager == null ) {
+            return null;
+        }
+        Long id = manager.getId();
+        if ( id == null ) {
+            return null;
+        }
+        return id;
     }
 
     private String userManagerFirstName(User user) {

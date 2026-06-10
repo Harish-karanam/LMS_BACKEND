@@ -47,10 +47,9 @@ public class UserController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','HR')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_HR','ROLE_MANAGER')")
     @Operation(
             summary = "Get All Users",
-
             description = "Fetch all employees"
     )
     public List<UserResponseDto> getAllUsers() {

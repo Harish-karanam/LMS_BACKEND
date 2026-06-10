@@ -1,9 +1,5 @@
 package com.example.demo.dto.response;
 
-import java.time.LocalDateTime;
-
-import com.example.demo.entity.User;
-
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,26 +9,19 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+public class LeaveBalanceResponseDto {
 
+    private Long id;
 
-	
+    private Long userId;
 
-	
-	public class LeaveBalanceResponseDto {
+    private Long leaveTypeId;
 
-	    private Long id;
+    private Double totalDays;
 
-	    private Long userId;
+    private Double usedDays;
 
-	    private Long leaveTypeId;
+    private Double remainingDays;
 
-	    private Double allocatedDays;
-
-	    private Double usedDays;
-
-	    private Double remainingDays;
-
-	    private Integer year;
-	}
-
-
+    private Integer year;
+}

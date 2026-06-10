@@ -199,7 +199,8 @@ public class LeaveRequestService {
 
             Long leaveId,
 
-            LeaveApprovalDto dto) {
+            LeaveApprovalDto dto)
+    {
 
         LeaveRequest leaveRequest =
 
@@ -239,6 +240,46 @@ public class LeaveRequestService {
                 leaveRequest.getUser().getManager().getId()
         );
 
+        return leaveRequestMapper.toResponseDto(updatedLeave);
+    }
+    
+    //manager rejection
+    
+    public LeaveResponseDto managerRejectLeave(
+            Long leaveId,
+            LeaveApprovalDto dto) {
+
+        LeaveRequest leaveRequest =
+                leaveRequestRepository.findById(leaveId)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Leave not found"
+                                ));
+
+        if (leaveRequest.getStatus() != LeaveStatus.PENDING) {
+
+            throw new IllegalArgumentException(
+                    "Only pending leaves can be rejected by manager"
+            );
+        }
+
+        leaveRequest.setStatus(
+                LeaveStatus.MANAGER_REJECTED
+        );
+
+        leaveRequest.setManagerComment(
+                dto.getManagerComment()
+        );
+
+        LeaveRequest updatedLeave =
+                leaveRequestRepository.save(leaveRequest);
+        auditLogService.createLog(
+                "leave_requests",
+                updatedLeave.getId(),
+                "MANAGER_REJECTED",
+                LocalDateTime.now(),
+                leaveRequest.getUser().getManager().getId()
+        );
         return leaveRequestMapper.toResponseDto(updatedLeave);
     }
 

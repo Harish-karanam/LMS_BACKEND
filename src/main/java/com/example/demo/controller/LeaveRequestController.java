@@ -59,7 +59,17 @@ public class LeaveRequestController {
         return leaveRequestService
                 .managerApproveLeave(leaveId, dto);
     }
-    
+    @PutMapping("/{leaveId}/manager-reject")
+    public LeaveResponseDto managerRejectLeave(
+
+            @PathVariable Long leaveId,
+
+            @Valid
+            @RequestBody LeaveApprovalDto dto) {
+
+        return leaveRequestService
+                .managerRejectLeave(leaveId, dto);
+    }
     @PutMapping("/{leaveId}/hr-approve")
 
     public LeaveResponseDto hrApproveLeave(

@@ -19,7 +19,7 @@ import lombok.Setter;
 public class NotificationResponseDto {
 	private Long id;
 
-	
+	private Long userId;
 
 	private String message;
 

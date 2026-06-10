@@ -22,7 +22,15 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
 
     private final NotificationMapper notificationMapper;
+     
+    
+    public List<NotificationResponseDto> getAllNotifications() {
 
+        return notificationRepository.findAll()
+                .stream()
+                .map(notificationMapper::toResponseDto)
+                .toList();
+    }
     public List<NotificationResponseDto> getUserNotifications(
             Long userId) {
 

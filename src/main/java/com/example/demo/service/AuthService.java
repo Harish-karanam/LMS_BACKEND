@@ -1,7 +1,5 @@
 package com.example.demo.service;
 
-
-
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -16,33 +14,38 @@ import com.example.demo.dto.request.LoginRequestDto;
 import com.example.demo.dto.request.UserRequestDto;
 import com.example.demo.dto.response.LoginResponseDto;
 import com.example.demo.dto.response.UserResponseDto;
-import com.example.demo.exception.UnauthorizedException;
-import com.example.demo.security.CustomUserDetailsService;
 
+import com.example.demo.entity.User;
+
+import com.example.demo.exception.UnauthorizedException;
+
+import com.example.demo.repository.UserRepository;
+
+import com.example.demo.security.CustomUserDetailsService;
 import com.example.demo.security.JwtService;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
-	private final UserService userservice;
 
-    private final AuthenticationManager
-            authenticationManager;
+    private final UserService userservice;
 
-    private final CustomUserDetailsService
-            userDetailsService;
-    
-    //register
-    public UserResponseDto register(
-            UserRequestDto dto) {
+    private final AuthenticationManager authenticationManager;
+
+    private final CustomUserDetailsService userDetailsService;
+
+    private final JwtService jwtService;
+
+    private final UserRepository userRepository;
+
+    // REGISTER
+    public UserResponseDto register(UserRequestDto dto) {
 
         return userservice.createUser(dto);
     }
 
-    private final JwtService jwtService;
-
-    public LoginResponseDto login(
-            LoginRequestDto dto) {
+    // LOGIN
+    public LoginResponseDto login(LoginRequestDto dto) {
 
         try {
 
@@ -59,7 +62,8 @@ public class AuthService {
         } catch (BadCredentialsException ex) {
 
             throw new UnauthorizedException(
-                    "Invalid email or password");
+                    "Invalid email or password"
+            );
         }
 
         UserDetails userDetails =
@@ -70,6 +74,16 @@ public class AuthService {
         String token =
                 jwtService.generateToken(userDetails);
 
+        User user = userRepository
+                .findByEmail(dto.getEmail())
+                .orElseThrow(() ->
+                        new UnauthorizedException("User not found"));
+
+        String fullName =
+                user.getFirstName() + " " + user.getLastName();
+
+        System.out.println("FULL NAME: " + fullName);
+
         return new LoginResponseDto(
 
                 token,
@@ -79,7 +93,10 @@ public class AuthService {
                         .next()
                         .getAuthority(),
 
-                userDetails.getUsername()
+                fullName,
+
+                user.getId()
+       
         );
     }
 }

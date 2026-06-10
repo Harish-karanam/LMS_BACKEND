@@ -2,12 +2,13 @@ package com.example.demo.mapper;
 
 import com.example.demo.dto.response.NotificationResponseDto;
 import com.example.demo.entity.Notification;
+import com.example.demo.entity.User;
 import javax.annotation.processing.Generated;
 import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-05-28T12:24:39+0530",
+    date = "2026-06-10T11:49:36+0530",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 1.4.50.v20210914-1429, environment: Java 17.0.1 (Eclipse Adoptium)"
 )
 @Component
@@ -21,6 +22,7 @@ public class NotificationMapperImpl implements NotificationMapper {
 
         NotificationResponseDto notificationResponseDto = new NotificationResponseDto();
 
+        notificationResponseDto.setUserId( notificationUserId( notification ) );
         notificationResponseDto.setCreatedAt( notification.getCreatedAt() );
         notificationResponseDto.setId( notification.getId() );
         notificationResponseDto.setMessage( notification.getMessage() );
@@ -28,5 +30,20 @@ public class NotificationMapperImpl implements NotificationMapper {
         notificationResponseDto.setType( notification.getType() );
 
         return notificationResponseDto;
+    }
+
+    private Long notificationUserId(Notification notification) {
+        if ( notification == null ) {
+            return null;
+        }
+        User user = notification.getUser();
+        if ( user == null ) {
+            return null;
+        }
+        Long id = user.getId();
+        if ( id == null ) {
+            return null;
+        }
+        return id;
     }
 }

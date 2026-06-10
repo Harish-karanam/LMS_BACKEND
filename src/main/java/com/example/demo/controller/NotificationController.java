@@ -19,6 +19,11 @@ public class NotificationController {
 
     private final NotificationService
             notificationService;
+    @GetMapping
+    public List<NotificationResponseDto> getAllNotifications() {
+
+        return notificationService.getAllNotifications();
+    }
 
     @GetMapping("/user/{userId}")
     public List<NotificationResponseDto>
