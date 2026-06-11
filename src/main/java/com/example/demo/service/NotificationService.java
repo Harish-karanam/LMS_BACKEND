@@ -12,6 +12,7 @@ import com.example.demo.entity.Notification;
 import com.example.demo.entity.User;
 import com.example.demo.enums.NotificationStatus;
 import com.example.demo.enums.NotificationType;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.mapper.NotificationMapper;
 import com.example.demo.repository.NotificationRepository;
 
@@ -49,6 +50,21 @@ public class NotificationService {
         
         
         
+        notificationRepository.save(notification);
+    }
+    public void markAsRead(Long id) {
+
+        Notification notification =
+                notificationRepository.findById(id)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Notification not found"
+                                ));
+
+        notification.setStatus(
+                NotificationStatus.READ
+        );
+
         notificationRepository.save(notification);
     }
 }

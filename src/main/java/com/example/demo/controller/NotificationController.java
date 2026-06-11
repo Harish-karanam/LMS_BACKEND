@@ -24,6 +24,12 @@ public class NotificationController {
 
         return notificationService.getAllNotifications();
     }
+    @PutMapping("/{id}/read")
+    public void markAsRead(
+            @PathVariable Long id) {
+
+        notificationService.markAsRead(id);
+    }
 
     @GetMapping("/user/{userId}")
     public List<NotificationResponseDto>

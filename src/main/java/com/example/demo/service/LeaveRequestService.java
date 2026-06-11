@@ -158,6 +158,22 @@ public class LeaveRequestService {
 
         LeaveRequest savedLeave =
                 leaveRequestRepository.save(leaveRequest);
+        if (user.getManager() != null) {
+            notificationService.createNotification(
+                    user.getManager(),
+                    "New leave request from " + user.getFirstName() + " " + user.getLastName()
+            );
+        }
+
+        userRepository.findAll()
+                .stream()
+                .filter(u -> u.getRole().getRoleName().equals("HR"))
+                .forEach(hr ->
+                        notificationService.createNotification(
+                                hr,
+                                "New leave request submitted by " + user.getFirstName() + " " + user.getLastName()
+                        )
+                );
 
         auditLogService.createLog(
                 "leave_requests",
@@ -231,7 +247,24 @@ public class LeaveRequestService {
 
         LeaveRequest updatedLeave =
                 leaveRequestRepository.save(leaveRequest);
+        notificationService.createNotification(
+                leaveRequest.getUser(),
+                "Your leave request was approved by Manager"
+        );
 
+        userRepository.findAll()
+                .stream()
+                .filter(u -> u.getRole().getRoleName().equals("HR"))
+                .forEach(hr ->
+                        notificationService.createNotification(
+                                hr,
+                                "Leave request approved by Manager for "
+                                        + leaveRequest.getUser().getFirstName()
+                                        + " "
+                                        + leaveRequest.getUser().getLastName()
+                        )
+                );
+ 
         auditLogService.createLog(
                 "leave_requests",
                 updatedLeave.getId(),
@@ -273,6 +306,10 @@ public class LeaveRequestService {
 
         LeaveRequest updatedLeave =
                 leaveRequestRepository.save(leaveRequest);
+        notificationService.createNotification(
+                leaveRequest.getUser(),
+                "Your leave request was rejected by Manager"
+        );
         auditLogService.createLog(
                 "leave_requests",
                 updatedLeave.getId(),
