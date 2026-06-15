@@ -42,11 +42,12 @@ public class UserService {
             throw new DuplicateResourceException("Email already exists");
         }
 
-        if (userRepository.existsByEmployeeCode(dto.getEmployeeCode())) {
-            throw new DuplicateResourceException("Employee code already exists");
-        }
+//        if (userRepository.existsByEmployeeCode(dto.getEmployeeCode())) {
+//            throw new DuplicateResourceException("Employee code already exists");
+//        }
 
         User user = userMapper.toEntity(dto);
+        user.setEmployeeCode(generateEmployeeCode());
 
         Role role = roleRepository.findById(dto.getRoleId())
                 .orElseThrow(() ->
@@ -80,6 +81,22 @@ public class UserService {
         createLeaveBalancesForUser(savedUser);
 
         return userMapper.toResponseDto(savedUser);
+    }
+    //employee code generation
+    private String generateEmployeeCode() {
+
+        User lastUser =
+            userRepository.findTopByEmployeeCodeIsNotNullOrderByEmployeeCodeDesc();
+
+        if (lastUser == null) {
+            return "EMP001";
+        }
+
+        String lastCode = lastUser.getEmployeeCode();
+
+        int number = Integer.parseInt(lastCode.substring(3));
+
+        return String.format("EMP%03d", number + 1);
     }
 
     private void createLeaveBalancesForUser(User user) {

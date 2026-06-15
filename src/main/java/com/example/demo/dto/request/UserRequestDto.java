@@ -21,9 +21,9 @@ import lombok.Setter;
 
 public class UserRequestDto {
 
-	@NotBlank(message = "employee code is required")
-	@Size(min=2,max=20,message="employee code must be between 2 and 20 characters")
-    private String employeeCode;
+//	@NotBlank(message = "employee code is required")
+//	@Size(min=2,max=20,message="employee code must be between 2 and 20 characters")
+//    private String employeeCode;
 
 	@NotBlank(message = "first name is required")
 	@Size(min=2,max=20,message="employee code must be between 2 and 20 characters")

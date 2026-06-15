@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-09T12:49:57+0530",
+    date = "2026-06-15T11:34:30+0530",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 1.4.50.v20210914-1429, environment: Java 17.0.1 (Eclipse Adoptium)"
 )
 @Component
@@ -26,7 +26,6 @@ public class UserMapperImpl implements UserMapper {
         User user = new User();
 
         user.setEmail( dto.getEmail() );
-        user.setEmployeeCode( dto.getEmployeeCode() );
         user.setFirstName( dto.getFirstName() );
         user.setJoiningDate( dto.getJoiningDate() );
         user.setLastName( dto.getLastName() );
